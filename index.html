@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NOVA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma}
+:root{--bg:#f5f5fa;--card:#fff;--text:#14141f;--muted:#7a7a8f;--line:#e9e9f2;--grad:linear-gradient(135deg,#6d28d9,#db2777,#f59e0b)}
+body.dark{--bg:#0b0b13;--card:#171724;--text:#f4f4fa;--muted:#9b9bb2;--line:#28283c}
+body{background:var(--bg);color:var(--text);padding-bottom:80px}
+button{border:0;background:none;color:inherit;cursor:pointer}
+input,textarea,select{width:100%;border:1px solid var(--line);outline:0;background:var(--bg);color:var(--text);padding:13px 16px;border-radius:16px;font-size:16px}
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:32px;font-weight:950;background:var(--grad);-webkit-background-clip:text;color:transparent}
+.hbtn{width:42px;height:42px;border-radius:50%;background:var(--bg);font-size:20px}
+.wrap{max-width:680px;margin:auto;padding:14px}
+.page{display:none;animation:fade .25s}.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:16px;box-shadow:0 10px 35px #0000000d}
+.row{display:flex;align-items:center;gap:11px}.grow{flex:1}.muted{color:var(--muted);font-size:13px;line-height:1.65}
+.av{width:47px;height:47px;border-radius:50%;object-fit:cover;flex:none;background:#ddd;cursor:pointer}
+.btn{background:var(--grad);color:#fff;padding:12px 24px;border-radius:999px;font-weight:900}
+.btn2{background:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800}
+.btnDanger{background:#fee2e2;color:#b91c1c;padding:12px 18px;border-radius:999px;font-weight:900}
+.clickable{cursor:pointer}.clickable:hover{text-decoration:underline}
+.rel{position:relative}.dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--card);position:absolute;bottom:2px;inset-inline-start:2px}
+.online{background:#22c55e}.offline{background:#9ca3af}
+.post{padding:0;overflow:hidden}.postHead{padding:14px 16px 10px}.postText{padding:0 16px 13px;line-height:1.85;font-size:17px;white-space:pre-wrap}
+.postImg{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#ddd}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:800}
+.postBar{padding:11px 16px;display:flex;gap:19px;align-items:center}.act{font-size:26px}
+.comments{padding:0 16px 15px}.comment{display:flex;gap:8px;margin-top:9px}.comment div{background:var(--bg);padding:8px 12px;border-radius:16px;line-height:1.6}
+.commentBox{display:flex;gap:8px;align-items:center;margin-top:12px}.commentBox input{border-radius:999px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{font-size:24px;color:var(--muted);padding:6px;border-radius:14px}nav button.on{color:var(--text)}
+nav small{display:block;font-size:11px;font-weight:800;margin-top:2px}
+.person{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.suggest{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 12px;text-align:center}
+.suggest img{width:78px;height:78px;border-radius:50%;object-fit:cover;cursor:pointer}
+.groupCover{width:100%;height:140px;object-fit:cover;border-radius:18px;background:#ddd}
+.modal{position:fixed;inset:0;z-index:70;background:#000e;display:none;place-items:center;padding:18px}.modal.on{display:grid}
+.modalBox{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:28px;padding:22px}
+.modalBox input,.modalBox textarea,.modalBox select{margin:7px 0}
+.chatBox{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 0}
+.msg{max-width:78%;padding:11px 15px;border-radius:20px;background:var(--bg);line-height:1.65}
+.msg.me{align-self:flex-start;background:var(--grad);color:#fff}.msg:not(.me){align-self:flex-end}
+.msg time{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.cover{width:100%;height:180px;object-fit:cover;border-radius:24px;background:#ccc}
+.pfpWrap{width:122px;height:122px;margin:-61px 18px 0;position:relative}
+.pfp{width:122px;height:122px;border-radius:50%;border:6px solid var(--card);object-fit:cover;background:#ddd}
+.editCam{position:absolute;bottom:6px;inset-inline-end:4px;width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;cursor:pointer;border:3px solid var(--card)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:18px 0}
+.stats button{padding:8px;border-radius:14px}.stats b{font-size:20px;display:block}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:12px;scrollbar-width:none}
+.chip{flex:none;padding:10px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.chip.on{background:var(--text);color:var(--bg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg button{padding:12px;border-radius:16px;background:var(--bg);font-weight:900;border:2px solid transparent}
+.seg button.on{border-color:#db2777}
+.setting{display:flex;align-items:center;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.setting:last-child{border-bottom:0}
+.setting select{width:auto;min-width:150px}
+.switch{width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.25s}
+.switch::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 8px #0003}
+.switch.on{background:#db2777}.switch.on::after{transform:translateX(-24px)}
+html[dir="ltr"] .switch.on::after{transform:translateX(24px)}
+#toast{position:fixed;z-index:99;bottom:94px;left:50%;transform:translate(-50%,20px);background:#151522;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#auth{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 15% 10%,#6d28d955,transparent 36%),radial-gradient(circle at 90% 90%,#db277755,transparent 36%),var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#auth .card{width:100%;max-width:440px;text-align:center;padding:34px 25px}
+#auth input{margin:7px 0;text-align:center}
+.heart{position:absolute;inset:0;display:grid;place-items:center;font-size:115px;pointer-events:none;animation:pop .7s forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.35) translateY(-35px)}}
+label.file{cursor:pointer}
+.empty{text-align:center;padding:34px 18px}
+.empty .big{font-size:52px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div id="auth"><div class="card">
+ <div class="logo" style="font-size:56px">NOVA</div>
+ <p class="muted" data-i="welcome"></p><br>
+ <div id="registerFields">
+  <input id="authName" data-ph="yourName">
+  <input id="authUsername" data-ph="username">
+ </div>
+ <input id="authEmail" type="email" data-ph="email" autocomplete="email">
+ <input id="authPassword" type="password" data-ph="password" autocomplete="current-password">
+ <button class="btn" style="width:100%;padding:15px" id="authBtn" onclick="submitAuth()"></button>
+ <button class="btn2" style="width:100%;margin-top:10px" id="authSwitch" onclick="switchAuthMode()"></button>
+ <p class="muted" style="margin-top:14px" data-i="accountSaved"></p>
+</div></div>
+
+<header>
+ <div class="logo">NOVA</div>
+ <div class="row">
+  <button class="hbtn" onclick="go('messages',navBtns[3])">💬</button>
+  <button class="hbtn" onclick="go('settings',null)">⚙️</button>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="home" class="page on">
+  <div class="card" id="composer"></div>
+  <div id="feed"></div>
+ </section>
+
+ <section id="explore" class="page">
+  <input data-ph="search" oninput="searchAll(this.value)" style="background:var(--card);margin-bottom:14px">
+  <div id="searchResults"></div>
+  <h2 style="margin:10px 0 14px" data-i="discoverPeople"></h2>
+  <div class="grid" id="peopleGrid"></div>
+ </section>
+
+ <section id="groups" class="page">
+  <div class="row" style="margin-bottom:14px"><div class="grow"><h2 data-i="groups"></h2>
+  <p class="muted" data-i="groupsHint"></p></div>
+  <button class="btn" onclick="openModal('createGroupModal')" data-i="createGroup"></button></div>
+  <div id="groupsList"></div>
+  <div id="groupRoom" style="display:none"></div>
+ </section>
+
+ <section id="messages" class="page">
+  <div class="card" id="chatListCard">
+   <h2 data-i="privateMessages"></h2>
+   <p class="muted" data-i="messagesHint"></p>
+   <input data-ph="searchContacts" oninput="renderContacts(this.value)" style="margin:14px 0">
+   <div class="chips">
+    <button class="chip on" onclick="contactFilter='all';renderContacts('');markChip(this)" data-i="all"></button>
+    <button class="chip" onclick="contactFilter='following';renderContacts('');markChip(this)" data-i="following"></button>
+    <button class="chip" onclick="contactFilter='followers';renderContacts('');markChip(this)" data-i="followers"></button>
+   </div>
+   <div id="contacts"></div>
+  </div>
+  <div class="card" id="chatRoom" style="display:none">
+   <div class="row"><button class="hbtn" onclick="closeChat()">›</button>
+   <div class="rel"><img class="av" id="chatAv"><span class="dot" id="chatDot"></span></div>
+   <div class="grow"><b class="clickable" id="chatName"></b><div class="muted" id="chatStatus"></div></div></div>
+   <div class="chatBox" id="chatBox"></div>
+   <div class="row"><input id="chatInput" data-ph="writeMessage" onkeydown="if(event.key=='Enter')send()">
+   <button class="btn" onclick="send()" data-i="send"></button></div>
+  </div>
+ </section>
+
+ <section id="profile" class="page"><div id="profileRoot"></div></section>
+
+ <section id="settings" class="page">
+  <h2 style="margin-bottom:14px" data-i="settings"></h2>
+  <div class="card">
+   <h3 data-i="account"></h3>
+   <div class="setting"><div class="grow"><b data-i="editProfile"></b><div class="muted" data-i="editProfileHint"></div></div>
+   <button class="btn2" onclick="openEdit()" data-i="edit"></button></div>
+   <div class="setting"><div class="grow"><b data-i="email"></b><div class="muted" id="settingsEmail"></div></div></div>
+   <div class="setting"><div class="grow"><b data-i="username"></b><div class="muted" id="settingsUsername"></div></div></div>
+  </div>
+  <div class="card">
+   <h3 data-i="appearance"></h3>
+   <div class="setting"><div class="grow"><b data-i="language"></b><div class="muted" data-i="languageHint"></div></div>
+   <select id="langSelect" onchange="setLang(this.value)"></select></div>
+   <div class="setting"><div class="grow"><b data-i="theme"></b><div class="muted" data-i="themeHint"></div></div>
+   <select id="themeSelect" onchange="setTheme(this.value)">
+    <option value="system" data-i="themeSystem"></option>
+    <option value="light" data-i="themeLight"></option>
+    <option value="dark" data-i="themeDark"></option>
+   </select></div>
+   <div class="setting"><div class="grow"><b data-i="darkMode"></b><div class="muted" data-i="darkModeHint"></div></div>
+   <button class="switch" id="darkSwitch" onclick="toggleDarkSwitch()"></button></div>
+  </div>
+  <div class="card">
+   <h3 data-i="privacy"></h3>
+   <div class="setting"><div class="grow"><b data-i="showOnline"></b><div class="muted" data-i="showOnlineHint"></div></div>
+   <button class="switch" id="onlineSwitch" onclick="toggleSetting('showOnline')"></button></div>
+   <div class="setting"><div class="grow"><b data-i="defaultVisibility"></b><div class="muted" data-i="defaultVisibilityHint"></div></div>
+   <select id="visibilitySelect" onchange="setDefaultVisibility(this.value)">
+    <option value="public" data-i="public"></option>
+    <option value="followers" data-i="followersOnly"></option>
+   </select></div>
+  </div>
+  <div class="card">
+   <h3 data-i="notifications"></h3>
+   <div class="setting"><div class="grow"><b data-i="messageNotifications"></b></div>
+   <button class="switch" id="notifSwitch" onclick="toggleSetting('notifications')"></button></div>
+  </div>
+  <button class="btnDanger" style="width:100%;padding:16px" onclick="logout()" data-i="logout"></button>
+  <p class="muted" style="text-align:center;margin-top:14px">NOVA • <span data-i="version"></span> 1.0</p>
+ </section>
+</main>
+
+<nav id="mainNav">
+ <button class="on" onclick="go('home',this)">🏠<small data-i="home"></small></button>
+ <button onclick="go('explore',this)">🧭<small data-i="explore"></small></button>
+ <button onclick="go('groups',this)">👥<small data-i="groups"></small></button>
+ <button onclick="go('messages',this)">💬<small data-i="messages"></small></button>
+ <button onclick="openProfile(me.id,this)">👤<small data-i="account"></small></button>
+</nav>
+
+<div class="modal" id="listModal" onclick="if(event.target==this)closeModal(this.id)">
+ <div class="modalBox"><div class="row"><h2 class="grow" id="listTitle"></h2><button class="hbtn" onclick="closeModal('listModal')">✕</button></div><div id="listBody"></div></div>
+</div>
+<div class="modal" id="editModal" onclick="if(event.target==this)closeModal(this.id)">
+ <div class="modalBox"><div class="row"><h2 class="grow" data-i="editProfile"></h2><button class="hbtn" onclick="closeModal('editModal')">✕</button></div>
+ <label class="muted" data-i="yourName"></label><input id="editName">
+ <label class="muted" data-i="username"></label><input id="editUser">
+ <label class="muted" data-i="bio"></label><textarea id="editBio" rows="3"></textarea>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="saveProfile()" data-i="save"></button></div>
+</div>
+<div class="modal" id="createGroupModal" onclick="if(event.target==this)closeModal(this.id)">
+ <div class="modalBox"><div class="row"><h2 class="grow" data-i="createGroup"></h2><button class="hbtn" onclick="closeModal('createGroupModal')">✕</button></div>
+ <label class="muted" data-i="groupName"></label><input id="groupName">
+ <label class="muted" data-i="groupDesc"></label><textarea id="groupDesc" rows="3"></textarea>
+ <button class="btn" style="width:100%;margin-top:12px" onclick="createGroup()" data-i="create"></button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   ضع بيانات مشروع Supabase الخاص بـ NOVA هنا فقط
+   لا تضع المفتاح السري أبدًا
+========================================================= */
+const SUPABASE_URL = "https://qtwlxgzxnabmfwsthesd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ewNRaeYWovQ9DsnINVq64A_uGVqNum0";
+
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_KEY.includes("ضع");
+const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
+
+const $=id=>document.getElementById(id);
+const navBtns=document.querySelectorAll('#mainNav button');
+
+/* اللغات */
+const LANGS={ar:['العربية','rtl','ar-EG'],en:['English','ltr','en-US'],fr:['Français','ltr','fr-FR'],
+es:['Español','ltr','es-ES'],de:['Deutsch','ltr','de-DE'],it:['Italiano','ltr','it-IT'],
+pt:['Português','ltr','pt-BR'],tr:['Türkçe','ltr','tr-TR'],ru:['Русский','ltr','ru-RU'],
+zh:['中文','ltr','zh-CN'],ja:['日本語','ltr','ja-JP'],hi:['हिन्दी','ltr','hi-IN']};
+const I18N={
+ar:{welcome:'منصتك للمنشورات والمجموعات والأصدقاء الحقيقيين',yourName:'اسمك الكامل',username:'اسم المستخدم',email:'البريد الإلكتروني',password:'كلمة السر',accountSaved:'يُحفظ حسابك على الخادم، فإذا حذفت التطبيق وأعدت تثبيته وسجلت دخولك، ستجد كل شيء كما تركته.',createAccount:'إنشاء حساب جديد',login:'تسجيل الدخول',haveAccount:'لدي حساب بالفعل، تسجيل الدخول',noAccount:'ليس لدي حساب، إنشاء حساب',search:'ابحث عن أشخاص أو منشورات أو مجموعات...',discoverPeople:'استكشاف أشخاص',groups:'المجموعات',groupsHint:'انضم إلى أي مجموعة وانشر فيها ما تريد.',createGroup:'إنشاء مجموعة',privateMessages:'المراسلة الخاصة',messagesHint:'يمكنك مراسلة أي شخص تتابعُه أو يتابعُك بصورة خاصة.',searchContacts:'ابحث في متابعيك ومن تتابعهم...',all:'الكل',following:'من أتابعهم',followers:'متابعيّ',writeMessage:'اكتب رسالة خاصة...',send:'إرسال',settings:'الإعدادات',account:'الحساب',editProfile:'تعديل الملف الشخصي',editProfileHint:'الاسم واسم المستخدم والنبذة والصور',edit:'تعديل',appearance:'المظهر واللغة',language:'اللغة',languageHint:'لغة واجهة التطبيق',theme:'المظهر',themeHint:'ليلي أو نهاري أو بحسب الجهاز',themeSystem:'بحسب الجهاز',themeLight:'نهاري',themeDark:'ليلي',darkMode:'الوضع الليلي',darkModeHint:'تشغيل سريع للوضع الليلي',privacy:'الخصوصية',showOnline:'إظهار حالة الاتصال',showOnlineHint:'يرى الآخرون أنك متصل الآن',defaultVisibility:'خصوصية النشر الافتراضية',defaultVisibilityHint:'تُستخدم عند إنشاء منشور جديد',public:'عام',followersOnly:'للمتابعين فقط',notifications:'الإشعارات',messageNotifications:'إشعارات الرسائل',logout:'تسجيل الخروج',version:'الإصدار',home:'الرئيسية',explore:'استكشاف',messages:'الرسائل',bio:'النبذة التعريفية',save:'حفظ',groupName:'اسم المجموعة',groupDesc:'وصف المجموعة',create:'إنشاء',shareThought:'شارك فكرة جميلة اليوم...',image:'صورة',publish:'نشر',publicPost:'نشر عام',publicHint:'يظهر لأي شخص',privatePost:'نشر خاص',privateHint:'للمتابعين فقط',follow:'متابعة',followingBtn:'أتابع',message:'مراسلة',online:'متصل الآن',offline:'غير متصل',lastSeen:'آخر ظهور',publishedAt:'نُشر في',writeComment:'اكتب تعليقًا...',likes:'إعجاب',comments:'تعليق',noPosts:'لا توجد منشورات بعد',noPostsHint:'كن أول من ينشر، أو تابع أشخاصًا لتظهر منشوراتهم هنا.',noPeople:'لا يوجد مستخدمون آخرون بعد',noPeopleHint:'عندما ينشئ أشخاص حقيقيون حساباتهم، سيظهرون هنا.',noGroups:'لا توجد مجموعات بعد',noGroupsHint:'أنشئ أول مجموعة وادعُ أصدقاءك إليها.',join:'الانضمام',leave:'مغادرة',member:'عضو',openGroup:'فتح المجموعة',backGroups:'العودة إلى المجموعات',postInGroup:'انشر في المجموعة',joinFirst:'انضم إلى المجموعة أولًا حتى تتمكن من النشر فيها.',groupPosts:'منشورات المجموعة',posts:'منشور',shareProfile:'مشاركة الملف',loading:'جارٍ التحميل...',needConfig:'لم يُربط التطبيق بالخادم بعد. ضع رابط Supabase والمفتاح العام في أول الكود.'},
+en:{welcome:'Your platform for real people, posts and groups',yourName:'Your full name',username:'Username',email:'Email',password:'Password',accountSaved:'Your account is saved on the server. Reinstall the app, sign in, and everything will be there.',createAccount:'Create account',login:'Sign in',haveAccount:'I already have an account',noAccount:'Create a new account',search:'Search people, posts or groups...',discoverPeople:'Discover people',groups:'Groups',groupsHint:'Join any group and post what you want.',createGroup:'Create group',privateMessages:'Private messages',messagesHint:'Message anyone you follow or who follows you.',searchContacts:'Search your contacts...',all:'All',following:'Following',followers:'Followers',writeMessage:'Write a private message...',send:'Send',settings:'Settings',account:'Account',editProfile:'Edit profile',editProfileHint:'Name, username, bio and photos',edit:'Edit',appearance:'Appearance and language',language:'Language',languageHint:'App interface language',theme:'Theme',themeHint:'Light, dark or system',themeSystem:'System',themeLight:'Light',themeDark:'Dark',darkMode:'Dark mode',darkModeHint:'Quick dark mode switch',privacy:'Privacy',showOnline:'Show online status',showOnlineHint:'Others can see you are online',defaultVisibility:'Default post privacy',defaultVisibilityHint:'Used for new posts',public:'Public',followersOnly:'Followers only',notifications:'Notifications',messageNotifications:'Message notifications',logout:'Log out',version:'Version',home:'Home',explore:'Explore',messages:'Messages',bio:'Bio',save:'Save',groupName:'Group name',groupDesc:'Group description',create:'Create',shareThought:'Share something beautiful today...',image:'Image',publish:'Publish',publicPost:'Public post',publicHint:'Visible to everyone',privatePost:'Private post',privateHint:'Followers only',follow:'Follow',followingBtn:'Following',message:'Message',online:'Online now',offline:'Offline',lastSeen:'Last seen',publishedAt:'Published on',writeComment:'Write a comment...',likes:'likes',comments:'comments',noPosts:'No posts yet',noPostsHint:'Be the first to post, or follow people to see their posts.',noPeople:'No other users yet',noPeopleHint:'Real users will appear here when they join.',noGroups:'No groups yet',noGroupsHint:'Create the first group and invite your friends.',join:'Join',leave:'Leave',member:'members',openGroup:'Open group',backGroups:'Back to groups',postInGroup:'Post in this group',joinFirst:'Join the group first to post in it.',groupPosts:'Group posts',posts:'Posts',shareProfile:'Share profile',loading:'Loading...',needConfig:'The app is not connected to the server yet. Add your Supabase URL and public key at the top of the code.'}
+};
+Object.keys(LANGS).forEach(k=>{if(!I18N[k])I18N[k]=I18N.en});
+let settings=JSON.parse(localStorage.getItem('nova_settings')||'{"lang":"ar","theme":"system","showOnline":true,"notifications":true,"visibility":"public"}');
+function t(k){return I18N[settings.lang]?.[k]||I18N.en[k]||k}
+function saveSettings(){localStorage.setItem('nova_settings',JSON.stringify(settings))}
+function applySettings(){
+ const [name,dir]=LANGS[settings.lang];
+ document.documentElement.lang=settings.lang;document.documentElement.dir=dir;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+ $('langSelect').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k==settings.lang?'selected':''}>${v[0]}</option>`).join('');
+ $('themeSelect').value=settings.theme;
+ $('visibilitySelect').value=settings.visibility;
+ const dark=settings.theme==='dark'||(settings.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.body.classList.toggle('dark',dark);
+ $('darkSwitch').classList.toggle('on',dark);
+ $('onlineSwitch').classList.toggle('on',!!settings.showOnline);
+ $('notifSwitch').classList.toggle('on',!!settings.notifications);
+ $('authBtn').textContent=authMode==='register'?t('createAccount'):t('login');
+ $('authSwitch').textContent=authMode==='register'?t('haveAccount'):t('noAccount');
+ $('registerFields').style.display=authMode==='register'?'block':'none';
+}
+function setLang(v){settings.lang=v;saveSettings();applySettings();refreshAll()}
+function setTheme(v){settings.theme=v;saveSettings();applySettings()}
+function toggleDarkSwitch(){settings.theme=document.body.classList.contains('dark')?'light':'dark';saveSettings();applySettings()}
+function toggleSetting(k){settings[k]=!settings[k];saveSettings();applySettings();updatePresence()}
+function setDefaultVisibility(v){settings.visibility=v;visibility=v;saveSettings();renderComposer()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applySettings);
+
+/* الحالة */
+let authMode='register',me=null,authUser=null;
+let profiles=[],posts=[],follows=[],groups=[],groupMembers=[],likes=[],comments=[];
+let uploaded='',uploadedInfo='',visibility=settings.visibility||'public';
+let currentProfile=null,currentChat=null,currentGroup=null,contactFilter='all',realtimeChannel=null;
+
+const $id=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(x){let e=$('toast');e.textContent=x;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3000)}
+function avatarOf(p){return p?.avatar_url||'https://ui-avatars.com/api/?background=7c3aed&color=fff&size=256&name='+encodeURIComponent(p?.name||'NOVA')}
+function coverOf(p){return p?.cover_url||'https://picsum.photos/seed/'+(p?.id||'nova')+'/1000/350'}
+function findProfile(id){return profiles.find(p=>p.id===id)}
+function isOnline(p){return p?.last_seen&&Date.now()-new Date(p.last_seen).getTime()<5*60000}
+function shortDate(ts){return new Intl.DateTimeFormat(LANGS[settings.lang][2],{year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(ts))}
+function relative(ts){
+ const s=Math.max(0,Math.floor((Date.now()-new Date(ts).getTime())/1000));
+ const r=new Intl.RelativeTimeFormat(LANGS[settings.lang][2],{numeric:'auto'});
+ if(s<60)return r.format(-s,'second');if(s<3600)return r.format(-Math.floor(s/60),'minute');
+ if(s<86400)return r.format(-Math.floor(s/3600),'hour');return r.format(-Math.floor(s/86400),'day');
+}
+function statusText(p){return isOnline(p)?'🟢 '+t('online'):'⚪ '+t('offline')+(p?.last_seen?' • '+t('lastSeen')+' '+relative(p.last_seen):'')}
+function followersOf(id){return follows.filter(f=>f.following_id===id).map(f=>findProfile(f.follower_id)).filter(Boolean)}
+function followingOf(id){return follows.filter(f=>f.follower_id===id).map(f=>findProfile(f.following_id)).filter(Boolean)}
+function isFollowing(id){return follows.some(f=>f.follower_id===me.id&&f.following_id===id)}
+function groupMemberIds(gid){return groupMembers.filter(m=>m.group_id===gid).map(m=>m.user_id)}
+function isGroupMember(gid){return groupMembers.some(m=>m.group_id===gid&&m.user_id===me.id)}
+
+/* ضغط النص والصورة */
+function compressText(x){return x.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()}
+function compressImage(file,maxSize=1080,quality=.72){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const scale=Math.min(1,maxSize/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');
+   c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   c.toBlob(blob=>{URL.revokeObjectURL(url);resolve({blob,before:file.size,after:blob.size,width:c.width,height:c.height})},'image/jpeg',quality);
+  };img.onerror=reject;img.src=url;
+ });
+}
+function kb(b){return b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1)+' MB'}
+async function uploadImage(blob,folder){
+ const path=folder+'/'+me.id+'/'+Date.now()+'.jpg';
+ const {error}=await db.storage.from('nova-media').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+ if(error)throw error;
+ return db.storage.from('nova-media').getPublicUrl(path).data.publicUrl;
+}
+
+/* الحساب الحقيقي */
+function switchAuthMode(){authMode=authMode==='register'?'login':'register';applySettings()}
+async function submitAuth(){
+ if(!configured)return toast(t('needConfig'));
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||password.length<6)return toast('أدخل بريدًا صحيحًا وكلمة سر من 6 أحرف على الأقل');
+ try{
+  if(authMode==='register'){
+   const name=$('authName').value.trim();
+   let username=$('authUsername').value.trim().replace(/^@/,'').toLowerCase();
+   if(!name||!username)return toast('أدخل الاسم واسم المستخدم');
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error)throw error;
+   if(!data.user)throw new Error('تعذر إنشاء الحساب');
+   const {error:profileError}=await db.from('profiles').upsert({
+    id:data.user.id,name,username:'@'+username,bio:'',last_seen:new Date().toISOString()
+   });
+   if(profileError)throw profileError;
+   toast('أُنشئ حسابك وحُفظ على الخادم');
+  }else{
+   const {error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+  await initSession();
+ }catch(e){toast(e.message||'حدث خطأ')}
+}
+async function logout(){
+ await updatePresence(true);
+ await db.auth.signOut();location.reload();
+}
+async function initSession(){
+ if(!configured){applySettings();return}
+ const {data}=await db.auth.getSession();
+ if(!data.session){applySettings();return}
+ authUser=data.session.user;
+ let {data:profile}=await db.from('profiles').select('*').eq('id',authUser.id).single();
+ if(!profile){
+  const name=authUser.email.split('@')[0];
+  const inserted=await db.from('profiles').insert({
+   id:authUser.id,name,username:'@'+name.toLowerCase().replace(/[^a-z0-9_]/g,'_')
+  }).select().single();
+  profile=inserted.data;
+ }
+ me=profile;
+ $('auth').style.display='none';
+ $('settingsEmail').textContent=authUser.email;
+ $('settingsUsername').textContent=me.username;
+ await loadAll();subscribeRealtime();updatePresence();
+ setInterval(updatePresence,60000);
+}
+async function updatePresence(offline=false){
+ if(!me||!configured)return;
+ const last_seen=offline?new Date(Date.now()-10*60000).toISOString():new Date().toISOString();
+ if(settings.showOnline||offline){
+  await db.from('profiles').update({last_seen}).eq('id',me.id);
+  me.last_seen=last_seen;
+ }
+}
+async function loadAll(){
+ const [p,po,f,g,gm,l,c]=await Promise.all([
+  db.from('profiles').select('*').order('created_at',{ascending:true}),
+  db.from('posts').select('*').order('created_at',{ascending:false}).limit(200),
+  db.from('follows').select('*'),
+  db.from('groups').select('*').order('created_at',{ascending:false}),
+  db.from('group_members').select('*'),
+  db.from('likes').select('*'),
+  db.from('comments').select('*').order('created_at',{ascending:true})
+ ]);
+ profiles=p.data||[];posts=po.data||[];follows=f.data||[];groups=g.data||[];
+ groupMembers=gm.data||[];likes=l.data||[];comments=c.data||[];
+ me=findProfile(me.id)||me;
+ refreshAll();
+ if(currentProfile)renderProfile(currentProfile);
+ if(currentGroup)openGroup(currentGroup,true);
+ if(currentChat)renderMsgs();
+}
+function subscribeRealtime(){
+ if(realtimeChannel)return;
+ realtimeChannel=db.channel('nova-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'posts'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'comments'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'likes'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'follows'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'groups'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'group_members'},loadAll)
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async payload=>{
+    if(currentChat&&(payload.new.sender_id===currentChat||payload.new.receiver_id===currentChat))renderMsgs();
+    renderContacts('');
+  })
+  .subscribe();
+}
+function refreshAll(){
+ if(!me)return;
+ applySettings();renderComposer();renderFeed();renderExplore();renderGroups();renderContacts('');
+ $('settingsEmail').textContent=authUser?.email||'';
+ $('settingsUsername').textContent=me.username;
+}
+function go(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');
+ navBtns.forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function markChip(btn){btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));btn.classList.add('on')}
+
+/* المنشورات */
+let uploadedBlob=null;
+function composerHTML(inputId='postText',groupId=''){
+ return `<div class="row"><img class="av" src="${avatarOf(me)}" onclick="openProfile('${me.id}')">
+ <input id="${inputId}" placeholder="${t('shareThought')}"></div>
+ ${groupId?'':`<div class="seg">
+  <button class="${visibility=='public'?'on':''}" onclick="setVisibility('public')">🌍 ${t('publicPost')}<br><small class="muted">${t('publicHint')}</small></button>
+  <button class="${visibility=='followers'?'on':''}" onclick="setVisibility('followers')">🔒 ${t('privatePost')}<br><small class="muted">${t('privateHint')}</small></button>
+ </div>`}
+ <div class="row" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap">
+  <label class="btn2 file">🖼️ ${t('image')}<input type="file" accept="image/*" hidden onchange="pickPostImg(event)"></label>
+  <span class="muted">${uploadedInfo}</span>
+  <button class="btn" onclick="publish('${inputId}','${groupId}')">${t('publish')}</button>
+ </div>
+ ${uploaded?`<img src="${uploaded}" style="width:100%;border-radius:18px;margin-top:14px">`:''}`;
+}
+function renderComposer(){if(me)$('composer').innerHTML=composerHTML()}
+function setVisibility(v){visibility=v;renderComposer();if(currentProfile===me.id)renderProfile(me.id)}
+async function pickPostImg(e){
+ let f=e.target.files[0];if(!f)return;toast('جارٍ ضغط الصورة...');
+ let r=await compressImage(f);uploadedBlob=r.blob;uploaded=URL.createObjectURL(r.blob);
+ uploadedInfo=`${kb(r.before)} ← ${kb(r.after)} • ${r.width}×${r.height}`;
+ renderComposer();if(currentGroup)openGroup(currentGroup,true);
+ if(currentProfile===me.id)renderProfile(me.id);
+}
+async function publish(inputId,groupId=''){
+ let text=compressText($(inputId).value);
+ if(!text&&!uploadedBlob)return toast('اكتب شيئًا أو اختر صورة');
+ try{
+  let image_url=uploadedBlob?await uploadImage(uploadedBlob,'posts'):null;
+  const {error}=await db.from('posts').insert({
+   author_id:me.id,group_id:groupId||null,text:text||'📸',image_url,
+   visibility:groupId?'public':visibility
+  });
+  if(error)throw error;
+  uploaded='';uploadedBlob=null;uploadedInfo='';
+  await loadAll();toast('نُشر منشورك وحُفظ على الخادم');
+ }catch(e){toast(e.message)}
+}
+function canSeePost(p){
+ return p.visibility!=='followers'||p.author_id===me.id||isFollowing(p.author_id);
+}
+function postHTML(p){
+ let author=findProfile(p.author_id);if(!author)return'';
+ let postLikes=likes.filter(l=>l.post_id===p.id);
+ let liked=postLikes.some(l=>l.user_id===me.id);
+ let postComments=comments.filter(c=>c.post_id===p.id);
+ let group=p.group_id?groups.find(g=>g.id===p.group_id):null;
+ return `<article class="card post">
+ <div class="row postHead">
+  <div class="rel"><img class="av" src="${avatarOf(author)}" onclick="openProfile('${author.id}')">
+  <span class="dot ${isOnline(author)?'online':'offline'}"></span></div>
+  <div class="grow">
+   <b class="clickable" onclick="openProfile('${author.id}')">${esc(author.name)}</b>
+   <span class="badge">${p.visibility=='followers'?'🔒 '+t('followersOnly'):'🌍 '+t('public')}</span>
+   ${group?`<span class="badge clickable" onclick="openGroup('${group.id}')">👥 ${esc(group.name)}</span>`:''}
+   <div class="muted"><span class="clickable" onclick="openProfile('${author.id}')">${esc(author.username)}</span> • ${relative(p.created_at)}</div>
+   <div class="muted">${t('publishedAt')}: ${shortDate(p.created_at)}</div>
+   <div class="muted">${statusText(author)}</div>
+  </div>
+  ${p.author_id===me.id?`<button class="hbtn" onclick="delPost('${p.id}')">🗑️</button>`:
+   `<button class="btn2" onclick="toggleFollow('${author.id}')">${isFollowing(author.id)?t('followingBtn')+' ✓':t('follow')}</button>`}
+ </div>
+ <p class="postText">${esc(p.text)}</p>
+ ${p.image_url?`<div class="rel"><img class="postImg" loading="lazy" src="${p.image_url}" ondblclick="doubleLike(event,'${p.id}')"></div>`:''}
+ <div class="postBar">
+  <button class="act" onclick="toggleLike('${p.id}')">${liked?'❤️':'🤍'}</button>
+  <button class="act" onclick="document.getElementById('ci${p.id}').focus()">💬</button>
+  <button class="act" onclick="sharePost('${p.id}')">↗️</button>
+ </div>
+ <div style="padding:0 16px"><b>${postLikes.length} ${t('likes')}</b> <span class="muted">• ${postComments.length} ${t('comments')}</span></div>
+ <div class="comments">
+  ${postComments.map(c=>{let ca=findProfile(c.author_id);return ca?`<div class="comment">
+   <img class="av" style="width:36px;height:36px" src="${avatarOf(ca)}" onclick="openProfile('${ca.id}')">
+   <div><b class="clickable" onclick="openProfile('${ca.id}')">${esc(ca.name)}</b> ${esc(c.text)}
+   <div class="muted">${relative(c.created_at)} • ${shortDate(c.created_at)}</div></div></div>`:''}).join('')}
+  <div class="commentBox">
+   <img class="av" style="width:38px;height:38px" src="${avatarOf(me)}" onclick="openProfile('${me.id}')">
+   <input id="ci${p.id}" placeholder="${t('writeComment')}" autocomplete="off"
+    onkeydown="if(event.key=='Enter'){event.preventDefault();addComment('${p.id}',this)}">
+   <button class="btn" style="padding:11px 18px" onclick="addComment('${p.id}',document.getElementById('ci${p.id}'))">${t('publish')}</button>
+  </div>
+ </div></article>`;
+}
+function renderFeed(){
+ let list=posts.filter(p=>!p.group_id&&canSeePost(p));
+ $('feed').innerHTML=list.length?list.map(postHTML).join(''):
+ `<div class="card empty"><div class="big">🌱</div><h3>${t('noPosts')}</h3><p class="muted">${t('noPostsHint')}</p></div>`;
+}
+async function toggleLike(postId){
+ let exists=likes.some(l=>l.post_id===postId&&l.user_id===me.id);
+ if(exists)await db.from('likes').delete().eq('post_id',postId).eq('user_id',me.id);
+ else await db.from('likes').insert({post_id:postId,user_id:me.id});
+ await loadAll();
+}
+async function doubleLike(e,postId){
+ let h=document.createElement('div');h.className='heart';h.textContent='❤️';
+ e.target.parentElement.appendChild(h);
+ if(!likes.some(l=>l.post_id===postId&&l.user_id===me.id))await toggleLike(postId);
+}
+async function addComment(postId,input){
+ let text=compressText(input.value);if(!text)return;
+ const {error}=await db.from('comments').insert({post_id:postId,author_id:me.id,text});
+ if(error)return toast(error.message);
+ input.value='';await loadAll();
+}
+async function delPost(id){
+ if(!confirm('هل تريد حذف هذا المنشور؟'))return;
+ await db.from('posts').delete().eq('id',id);await loadAll();
+}
+async function sharePost(id){
+ let data={title:'NOVA',text:'NOVA',url:location.href.split('#')[0]+'#post'+id};
+ if(navigator.share){try{await navigator.share(data)}catch(e){}}
+ else{await navigator.clipboard?.writeText(data.url);toast('نُسخ الرابط')}
+}
+
+/* الأشخاص والملفات */
+async function toggleFollow(userId){
+ if(userId===me.id)return;
+ if(isFollowing(userId))await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',userId);
+ else await db.from('follows').insert({follower_id:me.id,following_id:userId});
+ await loadAll();
+}
+function personRow(p){
+ return `<div class="person">
+ <div class="rel"><img class="av" src="${avatarOf(p)}" onclick="closeModal('listModal');openProfile('${p.id}')">
+ <span class="dot ${isOnline(p)?'online':'offline'}"></span></div>
+ <div class="grow"><b class="clickable" onclick="closeModal('listModal');openProfile('${p.id}')">${esc(p.name)}</b>
+ <div class="muted">${esc(p.username)} • ${statusText(p)}</div></div>
+ ${p.id===me.id?'':`<button class="btn2" onclick="openChatWith('${p.id}')">${t('message')}</button>
+ <button class="btn2" onclick="toggleFollow('${p.id}')">${isFollowing(p.id)?t('followingBtn')+' ✓':t('follow')}</button>`}
+ </div>`;
+}
+function showList(userId,type){
+ let p=findProfile(userId),list=type==='followers'?followersOf(userId):followingOf(userId);
+ $('listTitle').textContent=(type==='followers'?t('followers')+' • ':t('following')+' • ')+p.name;
+ $('listBody').innerHTML=list.length?list.map(personRow).join(''):'<p class="muted" style="padding:18px 0">لا يوجد أحد هنا بعد.</p>';
+ openModal('listModal');
+}
+function openProfile(id,btn){currentProfile=id;go('profile',btn||navBtns[4]);renderProfile(id)}
+function renderProfile(id){
+ let p=findProfile(id);if(!p)return;currentProfile=id;
+ let isMe=id===me.id;
+ let list=posts.filter(x=>x.author_id===id&&canSeePost(x));
+ $('profileRoot').innerHTML=`
+ <div class="rel"><img class="cover" src="${coverOf(p)}">
+ ${isMe?`<label class="editCam" style="bottom:14px;inset-inline-end:14px">📷<input type="file" accept="image/*" hidden onchange="changeCover(event)"></label>`:''}</div>
+ <div class="pfpWrap"><img class="pfp" src="${avatarOf(p)}">
+ ${isMe?`<label class="editCam">📷<input type="file" accept="image/*" hidden onchange="changeAvatar(event)"></label>`:''}</div>
+ <div style="padding:5px 18px">
+  <h1>${esc(p.name)}</h1><div class="muted">${esc(p.username)}</div>
+  <div class="muted">${statusText(p)}</div>
+  <p style="margin-top:11px;line-height:1.8">${esc(p.bio||'')}</p>
+  <div class="stats">
+   <button><b>${posts.filter(x=>x.author_id===id).length}</b><span class="muted">${t('posts')}</span></button>
+   <button onclick="showList('${id}','followers')"><b>${followersOf(id).length}</b><span class="muted">${t('followers')}</span></button>
+   <button onclick="showList('${id}','following')"><b>${followingOf(id).length}</b><span class="muted">${t('following')}</span></button>
+  </div>
+  <div class="row" style="flex-wrap:wrap">
+   ${isMe?`<button class="btn grow" onclick="openEdit()">${t('editProfile')}</button>
+           <button class="btn2 grow" onclick="shareProfile()">${t('shareProfile')}</button>
+           <button class="btn2" onclick="go('settings',null)">⚙️ ${t('settings')}</button>`
+        :`<button class="btn grow" onclick="toggleFollow('${id}')">${isFollowing(id)?t('followingBtn')+' ✓':t('follow')}</button>
+          <button class="btn2 grow" onclick="openChatWith('${id}')">${t('message')}</button>`}
+  </div>
+ </div><br>
+ ${isMe?`<div class="card">${composerHTML('profilePostText')}</div>`:''}
+ <h2 style="margin:8px 0 14px">${t('posts')}</h2>
+ ${list.length?list.map(postHTML).join(''):`<div class="card empty"><div class="big">🌱</div><h3>${t('noPosts')}</h3></div>`}`;
+}
+async function changeAvatar(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=await compressImage(f,600,.78);
+ let url=await uploadImage(r.blob,'avatars');
+ await db.from('profiles').update({avatar_url:url}).eq('id',me.id);
+ await loadAll();renderProfile(me.id);toast('حُدثت الصورة الشخصية وحُفظت على الخادم');
+}
+async function changeCover(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=await compressImage(f,1400,.75);
+ let url=await uploadImage(r.blob,'covers');
+ await db.from('profiles').update({cover_url:url}).eq('id',me.id);
+ await loadAll();renderProfile(me.id);toast('حُدثت صورة الغلاف وحُفظت على الخادم');
+}
+function openEdit(){$('editName').value=me.name;$('editUser').value=me.username;$('editBio').value=me.bio||'';openModal('editModal')}
+async function saveProfile(){
+ let name=$('editName').value.trim(),username=$('editUser').value.trim().toLowerCase();
+ if(!username.startsWith('@'))username='@'+username;
+ const {error}=await db.from('profiles').update({name,username,bio:compressText($('editBio').value)}).eq('id',me.id);
+ if(error)return toast(error.message);
+ closeModal('editModal');await loadAll();renderProfile(me.id);toast('حُدث الملف الشخصي');
+}
+async function shareProfile(){
+ if(navigator.share){try{await navigator.share({title:me.name,text:me.username+' • NOVA',url:location.href})}catch(e){}}
+ else{await navigator.clipboard?.writeText(location.href);toast('نُسخ رابط ملفك')}
+}
+function renderExplore(){
+ let others=profiles.filter(p=>p.id!==me.id);
+ $('peopleGrid').innerHTML=others.length?others.map(p=>`<div class="suggest">
+  <img src="${avatarOf(p)}" onclick="openProfile('${p.id}')">
+  <div style="margin-top:10px"><b class="clickable" onclick="openProfile('${p.id}')">${esc(p.name)}</b></div>
+  <div class="muted">${esc(p.username)}</div>
+  <div class="muted">${followersOf(p.id).length} ${t('followers')}</div>
+  <div class="muted">${statusText(p)}</div>
+  <button class="btn" style="width:100%;margin-top:12px;padding:10px" onclick="toggleFollow('${p.id}')">${isFollowing(p.id)?t('followingBtn')+' ✓':t('follow')}</button>
+  <button class="btn2" style="width:100%;margin-top:8px;padding:10px" onclick="openChatWith('${p.id}')">${t('message')}</button>
+ </div>`).join(''):
+ `<div class="card empty" style="grid-column:1/-1"><div class="big">👋</div><h3>${t('noPeople')}</h3><p class="muted">${t('noPeopleHint')}</p></div>`;
+}
+function searchAll(q){
+ q=q.trim().toLowerCase();if(!q){$('searchResults').innerHTML='';return}
+ let fp=profiles.filter(p=>(p.name+p.username+(p.bio||'')).toLowerCase().includes(q));
+ let fg=groups.filter(g=>(g.name+(g.description||'')).toLowerCase().includes(q));
+ let fposts=posts.filter(p=>canSeePost(p)&&p.text.toLowerCase().includes(q));
+ $('searchResults').innerHTML=
+  (fp.length?`<div class="card">${fp.map(personRow).join('')}</div>`:'')+
+  (fg.length?`<div class="card">${fg.map(g=>`<div class="person"><div class="grow"><b class="clickable" onclick="openGroup('${g.id}')">${esc(g.name)}</b><div class="muted">${esc(g.description||'')}</div></div></div>`).join('')}</div>`:'')+
+  fposts.map(postHTML).join('')||'<div class="card">لا توجد نتائج.</div>';
+}
+
+/* المجموعات الحقيقية */
+function renderGroups(){
+ if(!me)return;
+ $('groupsList').style.display='block';$('groupRoom').style.display='none';currentGroup=null;
+ $('groupsList').innerHTML=groups.length?groups.map(g=>{
+  let joined=isGroupMember(g.id);
+  return `<div class="card">
+   <img class="groupCover" src="${g.cover_url||'https://picsum.photos/seed/'+g.id+'/900/400'}">
+   <h3 style="margin-top:13px" class="clickable" onclick="openGroup('${g.id}')">${esc(g.name)}</h3>
+   <p class="muted" style="margin:6px 0">${esc(g.description||'')}</p>
+   <div class="muted">👥 ${groupMemberIds(g.id).length} ${t('member')}</div>
+   <div class="row" style="margin-top:13px">
+    <button class="btn grow" onclick="openGroup('${g.id}')">${t('openGroup')}</button>
+    <button class="btn2 grow" onclick="toggleGroup('${g.id}')">${joined?'✓ '+t('leave'):t('join')}</button>
+   </div></div>`}).join(''):
+ `<div class="card empty"><div class="big">👥</div><h3>${t('noGroups')}</h3><p class="muted">${t('noGroupsHint')}</p></div>`;
+}
+async function toggleGroup(id){
+ if(isGroupMember(id))await db.from('group_members').delete().eq('group_id',id).eq('user_id',me.id);
+ else await db.from('group_members').insert({group_id:id,user_id:me.id});
+ await loadAll();
+}
+async function createGroup(){
+ let name=$('groupName').value.trim(),description=compressText($('groupDesc').value);
+ if(!name)return toast('اكتب اسم المجموعة');
+ const {data,error}=await db.from('groups').insert({name,description,owner_id:me.id}).select().single();
+ if(error)return toast(error.message);
+ await db.from('group_members').insert({group_id:data.id,user_id:me.id});
+ closeModal('createGroupModal');await loadAll();openGroup(data.id);
+ toast('أُنشئت مجموعتك وحُفظت على الخادم');
+}
+function openGroup(id,keep=false){
+ let g=groups.find(x=>x.id===id);if(!g)return;
+ currentGroup=id;if(!keep)go('groups',navBtns[2]);
+ $('groupsList').style.display='none';$('groupRoom').style.display='block';
+ let joined=isGroupMember(id);
+ let list=posts.filter(p=>p.group_id===id);
+ $('groupRoom').innerHTML=`
+ <button class="btn2" onclick="renderGroups()">› ${t('backGroups')}</button><br><br>
+ <div class="card" style="padding:0;overflow:hidden">
+  <img class="groupCover" style="height:190px;border-radius:0" src="${g.cover_url||'https://picsum.photos/seed/'+g.id+'/900/400'}">
+  <div style="padding:18px"><h1>${esc(g.name)}</h1>
+  <p class="muted" style="margin:8px 0">${esc(g.description||'')}</p>
+  <div class="muted">👥 ${groupMemberIds(id).length} ${t('member')}</div>
+  <button class="btn" style="margin-top:14px" onclick="toggleGroup('${id}')">${joined?'✓ '+t('leave'):t('join')}</button></div>
+ </div>
+ ${joined?`<div class="card"><h3 style="margin-bottom:12px">${t('postInGroup')}</h3>${composerHTML('groupPostText',id)}</div>`
+        :`<div class="card">${t('joinFirst')}</div>`}
+ <h2 style="margin:8px 0 14px">${t('groupPosts')}</h2>
+ ${list.length?list.map(postHTML).join(''):`<div class="card empty"><div class="big">🌱</div><h3>${t('noPosts')}</h3></div>`}`;
+ if(!keep)window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* المراسلة الخاصة الحقيقية */
+function contactUsers(){
+ let following=followingOf(me.id),followers=followersOf(me.id),map=new Map();
+ [...following,...followers].forEach(p=>map.set(p.id,p));
+ if(contactFilter==='following')return following;
+ if(contactFilter==='followers')return followers;
+ return [...map.values()];
+}
+function renderContacts(q=''){
+ if(!me)return;
+ let list=contactUsers().filter(p=>(p.name+p.username).toLowerCase().includes(q.trim().toLowerCase()));
+ $('contacts').innerHTML=list.length?list.map(p=>`
+ <div class="person" style="cursor:pointer" onclick="openChatWith('${p.id}')">
+  <div class="rel"><img class="av" style="width:57px;height:57px" src="${avatarOf(p)}" onclick="event.stopPropagation();openProfile('${p.id}')">
+  <span class="dot ${isOnline(p)?'online':'offline'}"></span></div>
+  <div class="grow"><b>${esc(p.name)}</b>
+  <div class="muted">${isFollowing(p.id)?t('following'):t('followers')} • ${statusText(p)}</div></div>
+ </div>`).join(''):
+ '<p class="muted" style="padding:18px 0">لا يوجد أشخاص هنا بعد. تابع أشخاصًا من الاستكشاف لتتمكن من مراسلتهم.</p>';
+}
+async function openChatWith(userId){
+ if(userId===me.id)return;
+ currentChat=userId;go('messages',navBtns[3]);
+ $('chatListCard').style.display='none';$('chatRoom').style.display='block';
+ let p=findProfile(userId);
+ $('chatAv').src=avatarOf(p);$('chatAv').onclick=()=>openProfile(userId);
+ $('chatName').textContent=p.name;$('chatName').onclick=()=>openProfile(userId);
+ $('chatStatus').textContent=statusText(p);
+ $('chatDot').className='dot '+(isOnline(p)?'online':'offline');
+ await renderMsgs();
+}
+function closeChat(){
+ $('chatRoom').style.display='none';$('chatListCard').style.display='block';
+ currentChat=null;renderContacts('');
+}
+async function renderMsgs(){
+ const {data}=await db.from('messages').select('*')
+  .or(`and(sender_id.eq.${me.id},receiver_id.eq.${currentChat}),and(sender_id.eq.${currentChat},receiver_id.eq.${me.id})`)
+  .order('created_at',{ascending:true});
+ let msgs=data||[];
+ $('chatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="msg ${m.sender_id===me.id?'me':''}">${esc(m.text)}<time>${shortDate(m.created_at)}</time></div>`).join('')
+ :'<p class="muted" style="text-align:center">لا توجد رسائل بعد.</p>';
+ $('chatBox').scrollTop=999999;
+}
+async function send(){
+ let text=compressText($('chatInput').value);if(!text)return;
+ $('chatInput').value='';
+ const {error}=await db.from('messages').insert({sender_id:me.id,receiver_id:currentChat,text});
+ if(error)return toast(error.message);
+ await renderMsgs();
+}
+
+function openModal(id){$(id).classList.add('on')}
+function closeModal(id){$(id).classList.remove('on')}
+applySettings();
+initSession();
+</script>
+</body>
+</html>
